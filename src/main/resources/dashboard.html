@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idle Farm</title>
+<style>
+:root{--bg:#0b0e14;--card:#141925;--line:#232b3b;--txt:#e6e9f0;--dim:#8b94a7;--ok:#3ddc84;--off:#5b6477;--acc:#7c5cff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 20% -10%,#1a2140 0%,var(--bg) 60%);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:32px 16px}
+.wrap{max-width:960px;margin:0 auto}
+.top{display:flex;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 10px 40px #0008}
+.ava{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--acc)}
+.ph{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#2a3350,#161c2c);display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--dim);border:3px solid var(--acc)}
+.name{font-size:22px;font-weight:700}
+.sub{color:var(--dim);font-size:13px;margin-top:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--off);margin-right:8px;vertical-align:middle}
+.dot.on{background:var(--ok);box-shadow:0 0 12px var(--ok)}
+.pill{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.pill b{font-size:26px;display:block}
+.pill span{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+h2{margin:28px 0 14px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card img{width:100%;aspect-ratio:292/136;object-fit:cover;display:block;background:#1a2140}
+.body{padding:14px 16px}
+.t{font-weight:600}
+.m{color:var(--dim);font-size:13px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{font-size:20px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{color:var(--dim);font-size:12px}
+.live{margin-top:20px;color:var(--dim);font-size:12px;text-align:right}
+@media(max-width:520px){.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="ph" id="ava">?</div>
+    <div>
+      <div class="name" id="name">&mdash;</div>
+      <div class="sub"><span class="dot" id="dot"></span><span id="st">загрузка&hellip;</span></div>
+      <div class="sub" id="sid"></div>
+    </div>
+    <div class="pill"><b id="up">&mdash;</b><span>в игре</span></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="n">0</b><span>игр фармятся</span></div>
+    <div class="stat"><b id="h">&mdash;</b><span>часов за 2 недели</span></div>
+    <div class="stat"><b id="fn">&mdash;</b><span>статус в друзьях</span></div>
+  </div>
+
+  <h2>Фармится</h2>
+  <div class="grid" id="grid"></div>
+  <div class="live" id="live"></div>
+</div>
+
+<script>
+(function(){
+  function fmt(ms){var m=Math.floor(ms/60000);if(m<60)return m+"\u043c";var h=Math.floor(m/60);return h+"\u0447 "+(m%60)+"\u043c"}
+  function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
+  function $(id){return document.getElementById(id)}
+
+  function draw(d){
+    if(d.avatarUrl && $("ava").tagName!=="IMG"){
+      var img=document.createElement("img");img.className="ava";img.id="ava";img.src=esc(d.avatarUrl);
+      $("ava").parentNode.replaceChild(img,$("ava"));
+    }
+    $("name").textContent=d.personaName||"\u2014";
+    $("sid").textContent=d.steamId?("SteamID: "+d.steamId):"";
+    $("dot").className="dot"+(d.online?" on":"");
+    $("st").textContent=d.online?"\u043e\u043d\u043b\u0430\u0439\u043d \u00b7 \u0444\u0430\u0440\u043c \u0438\u0434\u0451\u0442":"\u043e\u0444\u043b\u0430\u0439\u043d";
+    $("up").textContent=(d.online&&d.since)?fmt(Date.now()-d.since):"\u2014";
+    $("n").textContent=d.apps.length;
+    $("h").textContent=d.hours2w?(parseInt(d.hours2w,10)/60).toFixed(1):"\u2014";
+    $("fn").textContent=d.farmName||"\u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 \u0438\u0433\u0440\u044b";
+
+    var up=(d.online&&d.since)?fmt(Date.now()-d.since):"";
+    $("grid").innerHTML=d.apps.map(function(g){
+      return '<div class="card"><img src="'+esc(g.image)+'" alt=""><div class="body"><div class="t">'+esc(g.name)+'</div><div class="m">AppID '+esc(g.appId)+(up?" \u00b7 "+up:"")+'</div></div></div>';
+    }).join("")||'<div class="card"><div class="body"><div class="m">FARM_APPS \u043d\u0435 \u0437\u0430\u0434\u0430\u043d</div></div></div>';
+    $("live").textContent="\u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u043e "+new Date().toLocaleTimeString();
+  }
+
+  function tick(){
+    fetch("/api/status").then(function(r){return r.json()}).then(draw)
+      .catch(function(){$("st").textContent="\u043d\u0435\u0442 \u0441\u0432\u044f\u0437\u0438 \u0441 \u0441\u0435\u0440\u0432\u0438\u0441\u043e\u043c"});
+  }
+  tick();setInterval(tick,10000);
+})();
+</script>
+</body>
+</html>

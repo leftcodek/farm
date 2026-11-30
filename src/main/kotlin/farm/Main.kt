@@ -96,20 +96,6 @@ fun main() {
     keepAliveServer()
 }
 
-/** Render free tier needs an open port; answer OK to everything. */
-private fun keepAliveServer() {
-    val port = (System.getenv("PORT") ?: "8080").toInt()
-    val server = HttpServer.create(java.net.InetSocketAddress("0.0.0.0", port), 0)
-    server.createContext("/") { exchange ->
-        val body = "OK".toByteArray()
-        exchange.responseHeaders.add("Content-Type", "text/plain")
-        exchange.sendResponseHeaders(200, body.size.toLong())
-        exchange.responseBody.use { it.write(body) }
-    }
-    server.start()
-    log("keep-alive server on :$port")
-}
-
 // ---- the engine -----------------------------------------------------------------------------
 
 class FarmEngine : Closeable {
@@ -249,12 +235,20 @@ class FarmEngine : Closeable {
             return
         }
         steamId = cb.clientSteamID
+        Status.online = true
+        Status.since = System.currentTimeMillis()
+        cb.clientSteamID?.let { id ->
+            val sid = id.convertToUInt64().toString()
+            Status.steamId = sid
+            Thread { refreshMeta(sid) }.apply { isDaemon = true; start() }
+        }
         log("Logged on as ${cb.clientSteamID}. Farming $FARM_APPS${if (FARM_NAME.isNotEmpty()) " as '$FARM_NAME'" else ""}")
         friends.setPersonaState(EPersonaState.Online)
         sendGamesPlayed()
     }
 
     private fun onLoggedOff(cb: LoggedOffCallback) {
+        Status.online = false
         val tokenDead = cb.result == EResult.Expired || cb.result == EResult.AccessDenied ||
             cb.result == EResult.AccountLogonDenied || cb.result == EResult.InvalidPassword
         log("Logged off: ${cb.result}")
@@ -288,6 +282,7 @@ class FarmEngine : Closeable {
 
     private fun fail(message: String) {
         running = false
+        Status.online = false
         log("FATAL: $message")
         if (client.isConnected) user.logOff() else client.disconnect()
     }

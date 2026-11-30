@@ -3,8 +3,9 @@
 Steam hour farm as a headless JVM service. Same protocol as ASF / Idle Daddy: a JavaSteam client
 stays logged in and keeps `ClientGamesPlayed` alive, so Valve's servers count playtime.
 
-Built to run on [Render](https://render.com) free tier: a tiny HTTP server answers `OK` on `$PORT`
-so the port scan passes.
+Built to run on [Render](https://render.com) free tier. The service opens `$PORT` (so the port scan
+passes) and serves a dashboard there: your avatar and name, whether the farm is live, how long the
+session has been running and which games are being farmed. `/api/status` returns the same as JSON.
 
 ## Configure (env vars)
 
