@@ -21,7 +21,8 @@ so the port scan passes.
 ## Deploy on Render
 
 1. New → Web Service → this repo.
-2. Runtime **Java**, build `./gradlew installDist`, start `build/install/farm/bin/farm`.
+2. Runtime **Docker** (Render has no native Java runtime). Leave Build Command and Start Command empty —
+   the `Dockerfile` does both.
 3. Add env vars. For the first login set `STEAM_PASS`, deploy, then **approve the login in the Steam mobile app**.
 4. The log prints `Logged on … Farming [570]`. Done.
 
