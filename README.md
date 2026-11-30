@@ -5,7 +5,8 @@ stays logged in and keeps `ClientGamesPlayed` alive, so Valve's servers count pl
 
 Built to run on [Render](https://render.com) free tier. The service opens `$PORT` (so the port scan
 passes) and serves a dashboard there: your avatar and name, whether the farm is live, how long the
-session has been running and which games are being farmed. `/api/status` returns the same as JSON.
+session has been running and which games are being farmed. `/api/status` returns the same as JSON. Log in with the panel password to manage the farm:
+pause/resume, edit AppIDs and the friends status live, force a reconnect.
 
 ## Configure (env vars)
 
@@ -16,6 +17,7 @@ session has been running and which games are being farmed. `/api/status` returns
 | `STEAM_PASS` | | Password for the very first login (Steam Guard approved via push in the Steam app) |
 | `FARM_APPS` | yes | AppIDs to farm, comma separated: `570,440,730` |
 | `FARM_NAME` | | Custom "non-Steam app" name friends see instead of the game title |
+| `PANEL_PASSWORD` | | Password for the web panel. Defaults to `STEAM_PASS` when unset |
 | `PORT` | set by Render | HTTP keep-alive port, default 8080 |
 | `TOKEN_FILE` | | Where to persist the token locally, default `token.txt` |
 

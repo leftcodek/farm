@@ -32,6 +32,21 @@ h2{margin:28px 0 14px;font-size:13px;color:var(--dim);text-transform:uppercase;l
 .stat b{font-size:20px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat span{color:var(--dim);font-size:12px}
 .live{margin-top:20px;color:var(--dim);font-size:12px;text-align:right}
+.panel{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:none}
+.panel h2{margin:0 0 12px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;color:#fff;background:var(--acc)}
+.btn.warn{background:#b3562c}
+.btn.gray{background:#2a3350}
+.btn:hover{filter:brightness(1.15)}
+.fields{display:flex;gap:10px;flex-wrap:wrap}
+.fields label{flex:1;min-width:180px;color:var(--dim);font-size:12px}
+.fields input{width:100%;margin-top:4px;background:#0d1220;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--txt);font-size:14px;outline:none}
+.fields input:focus{border-color:var(--acc)}
+.msg{margin-top:10px;font-size:13px;color:var(--ok);display:none}
+.topbar{display:flex;align-items:center;justify-content:flex-end;margin-bottom:14px}
+.logout{color:var(--dim);font-size:13px;cursor:pointer;text-decoration:underline}
+.paused .dot{background:#e0a13d;box-shadow:0 0 12px #e0a13d}
 @media(max-width:520px){.stats{grid-template-columns:1fr}}
 </style>
 </head>
@@ -55,6 +70,23 @@ h2{margin:28px 0 14px;font-size:13px;color:var(--dim);text-transform:uppercase;l
 
   <h2>Фармится</h2>
   <div class="grid" id="grid"></div>
+
+  <div class="panel" id="panel">
+    <h2>Управление</h2>
+    <div class="btns">
+      <button class="btn warn" id="pp">Пауза</button>
+      <button class="btn gray" id="rc">Переподключить</button>
+      <span style="flex:1"></span>
+      <button class="btn" id="save">Сохранить настройки</button>
+    </div>
+    <div class="fields">
+      <label>AppID через запятую<input id="fapps"></label>
+      <label>Статус в друзьях (пусто = название игры)<input id="fname"></label>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="topbar"><span class="logout" id="logout">выйти</span></div>
   <div class="live" id="live"></div>
 </div>
 
@@ -89,6 +121,21 @@ h2{margin:28px 0 14px;font-size:13px;color:var(--dim);text-transform:uppercase;l
     fetch("/api/status").then(function(r){return r.json()}).then(draw)
       .catch(function(){$("st").textContent="\u043d\u0435\u0442 \u0441\u0432\u044f\u0437\u0438 \u0441 \u0441\u0435\u0440\u0432\u0438\u0441\u043e\u043c"});
   }
+  function post(url,body,cb){
+    fetch(url,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body||""})
+      .then(function(r){return r.text().then(function(t){cb&&cb(r.ok,t)})})
+      .catch(function(){cb&&cb(false,"")});
+  }
+  $("pp").addEventListener("click",function(){ post(d.paused?"/api/resume":"/api/pause","",function(){tick()}) });
+  $("rc").addEventListener("click",function(){ post("/api/reconnect","",function(){tick()}) });
+  $("save").addEventListener("click",function(){
+    post("/api/settings","apps="+encodeURIComponent($("fapps").value)+"&name="+encodeURIComponent($("fname").value),
+      function(ok,t){var m=$("msg");m.style.display="block";m.textContent=ok?"Сохранено":t;
+        if(ok){$("fapps").dataset.dirty="";$("fname").dataset.dirty="";setTimeout(function(){m.style.display="none"},2000);tick()}});
+  });
+  $("fapps").addEventListener("input",function(){this.dataset.dirty="1"});
+  $("fname").addEventListener("input",function(){this.dataset.dirty="1"});
+  $("logout").addEventListener("click",function(){ post("/api/logout","",function(){location.reload()}) });
   tick();setInterval(tick,10000);
 })();
 </script>
