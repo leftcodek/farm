@@ -227,6 +227,8 @@ class FarmEngine : Closeable {
             username = STEAM_USER,
             accessToken = token,
             shouldRememberPassword = true,
+            // Unique per boot so two instances (e.g. phone + server) don't kick each other by session ID.
+            loginID = java.util.Random().nextInt() and 0x7FFFFFFF,
         )
         user.logOn(details)
     }
