@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: steam-idle-farm
+    runtime: java
+    plan: free
+    buildCommand: ./gradlew installDist
+    startCommand: build/install/farm/bin/farm
+    envVars:
+      - key: STEAM_USER
+        sync: false
+      - key: STEAM_PASS
+        sync: false
+      - key: REFRESH_TOKEN
+        sync: false
+      - key: FARM_APPS
+        sync: false
+      - key: FARM_NAME
+        sync: false
+      - key: JAVA_VERSION
+        value: "21"
