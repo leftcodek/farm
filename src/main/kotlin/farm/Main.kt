@@ -203,7 +203,7 @@ class FarmEngine : Closeable {
     private fun onAuthenticated(poll: AuthPollResult) {
         log("Authenticated as ${poll.accountName}")
         if (System.getenv("PRINT_TOKEN") == "true") {
-            log("REFRESH_TOKEN=$refreshToken  // copy this into the REFRESH_TOKEN env var, then remove PRINT_TOKEN")
+            log("REFRESH_TOKEN=${poll.refreshToken}  // copy this into the REFRESH_TOKEN env var, then remove PRINT_TOKEN")
         } else {
             log("Refresh token saved to token.txt. To survive restarts: set PRINT_TOKEN=true once, copy the token into env REFRESH_TOKEN, then unset it.")
         }
